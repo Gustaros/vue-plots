@@ -100,7 +100,7 @@ const props = defineProps({
     validator: (v) => ['in-progress', 'success', 'warning', 'error'].includes(v),
   },
   type: { type: String, default: 'full', validator: (v) => ['full', 'dashboard'].includes(v) },
-  successColor: { type: String, default: '#28a745' },
+  successColor: { type: String, default: '#1e7a2e' },
   warningColor: { type: String, default: '#ffc107' },
   errorColor: { type: String, default: '#dc3545' },
   textScale: { type: Number, default: 0.8 }, // scale for progress text (1 = default, <1 smaller)
@@ -148,23 +148,32 @@ const dashboardDashoffset = computed(
 // --- Общие вычисляемые свойства ---
 const progressValue = computed(() => (props.status === 'success' ? 100 : props.progress))
 
+// helper: convert hex to rgb
+const hexToRgb = (hex) => {
+  let h = hex.replace('#', '')
+  if (h.length === 3)
+    h = h
+      .split('')
+      .map((c) => c + c)
+      .join('')
+  const int = parseInt(h, 16)
+  return { r: (int >> 16) & 255, g: (int >> 8) & 255, b: int & 255 }
+}
+const lerp = (a, b, t) => Math.round(a + (b - a) * t)
+
 const progressColor = computed(() => {
-  switch (props.status) {
-    case 'success':
-      return props.successColor
-    case 'warning':
-      return props.warningColor
-    case 'error':
-      return props.errorColor
-    case 'in-progress':
-    default: {
-      // Градиент от красного к зеленому для ВСЕХ типов
-      const p = progressValue.value / 100
-      const r = p <= 0.5 ? 255 : Math.round(255 * (1 - (p - 0.5) * 2))
-      const g = p <= 0.5 ? Math.round(255 * (p * 2)) : 255
-      return `rgb(${r}, ${g}, 0)`
-    }
-  }
+  // explicit statuses
+  if (props.status === 'success') return props.successColor
+  if (props.status === 'warning') return props.warningColor
+  if (props.status === 'error') return props.errorColor
+
+  // in-progress: interpolate from red (255,0,0) to the configured successColor
+  const p = Math.min(Math.max(progressValue.value / 100, 0), 1)
+  const target = hexToRgb(props.successColor)
+  const r = lerp(255, target.r, p)
+  const g = lerp(0, target.g, p)
+  const b = lerp(0, target.b, p)
+  return `rgb(${r}, ${g}, ${b})`
 })
 
 const wrapperStyle = computed(() => ({ width: `${props.size}px`, height: `${props.size}px` }))
