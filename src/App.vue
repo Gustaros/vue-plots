@@ -55,14 +55,14 @@
                   :class="{ active: interactiveType === 'full' }"
                   class="toggle"
                 >
-                  Full
+                  {{ t.full }}
                 </button>
                 <button
                   @click="interactiveType = 'dashboard'"
                   :class="{ active: interactiveType === 'dashboard' }"
                   class="toggle"
                 >
-                  Dash
+                  {{ t.dash }}
                 </button>
               </div>
               <div class="toggle-group">
@@ -137,7 +137,7 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import CircularProgressBar from './components/CircularProgressBar.vue'
 import PieChart from './components/PieChart.vue'
 
@@ -146,6 +146,19 @@ const currentLang = ref('en')
 const interactiveProgress = ref(60)
 const interactiveStatus = ref('in-progress')
 const interactiveType = ref('dashboard')
+
+const texts = {
+  en: {
+    full: 'Full',
+    dash: 'Dash',
+  },
+  ru: {
+    full: 'Полный',
+    dash: 'Панель',
+  },
+}
+
+const t = computed(() => texts[currentLang.value] || texts.en)
 
 const toggleLanguage = () => {
   currentLang.value = currentLang.value === 'en' ? 'ru' : 'en'
