@@ -8,14 +8,14 @@
     <main>
       <div class="demo-section">
         <h2>Интерактивный прогресс-бар</h2>
-        <p>Изменяйте значение, статус и тип, чтобы увидеть плавные переходы.</p>
+        <p>Изменяйте значение, статус и тип, чтобы увидеть все возможности.</p>
         <div class="progress-wrapper">
           <CircularProgressBar
             :progress="interactiveProgress"
             :status="interactiveStatus"
             :type="interactiveType"
-            :size="200"
-            :stroke-width="15"
+            :size="220"
+            :stroke-width="10"
           />
         </div>
         <div class="controls">
@@ -79,27 +79,43 @@
       </div>
 
       <div class="demo-section">
-        <h2>Примеры Dashboard</h2>
+        <h2>Примеры</h2>
         <div class="examples-grid">
           <div class="progress-wrapper">
             <CircularProgressBar
-              :progress="10"
-              status="in-progress"
               type="dashboard"
-              :size="180"
-              :stroke-width="18"
+              status="in-progress"
+              :progress="10"
+              :size="150"
+              :stroke-width="12"
             />
-            <p>Dashboard (10%)</p>
           </div>
           <div class="progress-wrapper">
             <CircularProgressBar
-              :progress="60"
-              status="in-progress"
               type="dashboard"
-              :size="180"
-              :stroke-width="18"
+              status="in-progress"
+              :progress="60"
+              :size="150"
+              :stroke-width="12"
             />
-            <p>Dashboard (60%)</p>
+          </div>
+          <div class="progress-wrapper">
+            <CircularProgressBar
+              type="full"
+              status="success"
+              :progress="100"
+              :size="150"
+              :stroke-width="12"
+            />
+          </div>
+          <div class="progress-wrapper">
+            <CircularProgressBar
+              type="dashboard"
+              status="error"
+              :progress="85"
+              :size="150"
+              :stroke-width="12"
+            />
           </div>
         </div>
       </div>
@@ -111,13 +127,13 @@
 import { ref } from 'vue'
 import CircularProgressBar from './components/CircularProgressBar.vue'
 
-const interactiveProgress = ref(65)
+const interactiveProgress = ref(60)
 const interactiveStatus = ref('in-progress')
-const interactiveType = ref('full')
+const interactiveType = ref('dashboard')
 </script>
 
 <style>
-/* Общие стили для демонстрационной страницы (большинство стилей остались прежними) */
+/* Стили для демонстрации остались прежними и должны работать корректно */
 body {
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -126,7 +142,6 @@ body {
   margin: 0;
   padding: 2rem;
 }
-
 #app-container {
   max-width: 900px;
   margin: 0 auto;
@@ -135,28 +150,23 @@ body {
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
   overflow: hidden;
 }
-
 header {
   background: linear-gradient(45deg, #42b883, #35495e);
   color: white;
   padding: 1.5rem 2rem;
   text-align: center;
 }
-
 header h1 {
   margin: 0;
   font-size: 2rem;
 }
-
 header p {
   margin: 0.5rem 0 0;
   opacity: 0.9;
 }
-
 main {
   padding: 2rem;
 }
-
 .demo-section {
   margin-bottom: 3rem;
   border-bottom: 1px solid #e6e6e6;
@@ -165,7 +175,6 @@ main {
 .demo-section:last-child {
   border-bottom: none;
 }
-
 .demo-section h2 {
   text-align: center;
   color: #34495e;
@@ -177,21 +186,14 @@ main {
   margin-top: 0;
   margin-bottom: 2rem;
 }
-
 .progress-wrapper {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1rem;
-  min-height: 120px; /* Добавлено для стабильности лейаута при смене типа */
-  justify-content: flex-end;
+  min-height: 220px;
+  justify-content: center;
 }
-.progress-wrapper p {
-  margin: 0;
-  font-weight: 500;
-  color: #34495e;
-}
-
 .controls {
   max-width: 450px;
   margin: 2rem auto 0;
@@ -199,27 +201,22 @@ main {
   flex-direction: column;
   gap: 1.5rem;
 }
-
 .control-group {
   display: flex;
   flex-direction: column;
 }
-
 .control-group label {
   margin-bottom: 0.5rem;
   font-weight: 500;
 }
-
 input[type='range'] {
   width: 100%;
 }
-
 .status-buttons {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
-
 .status-buttons button {
   flex-grow: 1;
   padding: 0.5rem 1rem;
@@ -227,27 +224,22 @@ input[type='range'] {
   background-color: #f0f0f0;
   border-radius: 5px;
   cursor: pointer;
-  transition:
-    background-color 0.2s,
-    color 0.2s,
-    border-color 0.2s;
+  transition: all 0.2s;
 }
-
 .status-buttons button:hover {
   background-color: #e0e0e0;
 }
-
 .status-buttons button.active {
   background-color: #42b883;
   color: white;
   border-color: #42b883;
   font-weight: bold;
 }
-
 .examples-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 2rem;
   justify-items: center;
+  align-items: center;
 }
 </style>

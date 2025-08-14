@@ -23,9 +23,8 @@
           transform="rotate(-90)"
         />
       </g>
-      <!-- Рендерим DASHBOARD (дуга ~270°) -->
+      <!-- Рендерим DASHBOARD (пробел снизу) -->
       <g v-else>
-        <!-- ИСПРАВЛЕНИЕ: добавлен stroke-linecap="round" -->
         <path
           :d="dashboardPathDescription"
           :stroke-width="strokeWidth"
@@ -43,7 +42,7 @@
         />
       </g>
     </svg>
-    <div class="progress-content" :style="contentStyle">
+    <div class="progress-content">
       <transition name="fade" mode="out-in">
         <div
           v-if="status === 'in-progress'"
@@ -52,7 +51,7 @@
         >
           {{ Math.round(progress) }}%
         </div>
-        <!-- ... иконки статусов ... -->
+        <!-- Иконки статусов -->
         <svg
           v-else-if="status === 'success'"
           :width="iconSize"
@@ -91,10 +90,9 @@
 <script setup>
 import { computed } from 'vue'
 
-// --- Props остались без изменений ---
 const props = defineProps({
   size: { type: Number, default: 150 },
-  strokeWidth: { type: Number, default: 12 },
+  strokeWidth: { type: Number, default: 10 }, // Сделал тоньше по умолчанию
   progress: { type: Number, required: true, validator: (v) => v >= 0 && v <= 100 },
   status: {
     type: String,
@@ -105,45 +103,48 @@ const props = defineProps({
   successColor: { type: String, default: '#28a745' },
   warningColor: { type: String, default: '#ffc107' },
   errorColor: { type: String, default: '#dc3545' },
-  dashboardColor: { type: String, default: '#007bff' },
 })
 
-// --- Вся логика в <script> осталась без изменений ---
 const center = computed(() => props.size / 2)
 const radius = computed(() => (props.size - props.strokeWidth) / 2)
 
+// --- Логика для FULL CIRCLE ---
 const fullCircleCircumference = computed(() => 2 * Math.PI * radius.value)
 const fullCircleDashoffset = computed(
   () => fullCircleCircumference.value * (1 - props.progress / 100),
 )
 
-const dashboardAngle = 270
-const dashboardStartAngle = (360 - dashboardAngle) / 2
-const dashboardEndAngle = dashboardStartAngle + dashboardAngle
-
+// --- Логика для DASHBOARD (дуга ~270°, пробел снизу) ---
 const polarToCartesian = (angle) => {
+  // correct conversion: use (angle - 90) so 0° is at 12 o'clock (top) and angles increase clockwise
   const angleInRadians = ((angle - 90) * Math.PI) / 180.0
   const x = center.value + radius.value * Math.cos(angleInRadians)
   const y = center.value + radius.value * Math.sin(angleInRadians)
   return { x, y }
 }
 
-const startCoords = polarToCartesian(dashboardEndAngle)
-const endCoords = polarToCartesian(dashboardStartAngle)
-const largeArcFlag = dashboardAngle <= 180 ? '0' : '1'
+const startAngle = -135 // Начало дуги (левый нижний угол)
+const endAngle = 135 // Конец дуги (правый нижний угол)
+
+// make start/end coordinates reactive so they update when size/strokeWidth change
+const startCoords = computed(() => polarToCartesian(startAngle))
+const endCoords = computed(() => polarToCartesian(endAngle))
+// ensure largeArcFlag uses absolute angular difference
+const largeArcFlag = computed(() => (Math.abs(endAngle - startAngle) <= 180 ? '0' : '1'))
 
 const dashboardPathDescription = computed(
   () =>
-    `M ${startCoords.x} ${startCoords.y} A ${radius.value} ${radius.value} 0 ${largeArcFlag} 0 ${endCoords.x} ${endCoords.y}`,
+    `M ${startCoords.value.x} ${startCoords.value.y} A ${radius.value} ${radius.value} 0 ${largeArcFlag.value} 1 ${endCoords.value.x} ${endCoords.value.y}`,
 )
 
 const dashboardCircumference = computed(
-  () => fullCircleCircumference.value * (dashboardAngle / 360),
+  () => fullCircleCircumference.value * (Math.abs(endAngle - startAngle) / 360),
 )
 const dashboardDashoffset = computed(
   () => dashboardCircumference.value * (1 - props.progress / 100),
 )
 
+// --- Общие вычисляемые свойства ---
 const progressValue = computed(() => (props.status === 'success' ? 100 : props.progress))
 
 const progressColor = computed(() => {
@@ -156,9 +157,7 @@ const progressColor = computed(() => {
       return props.errorColor
     case 'in-progress':
     default: {
-      if (props.type === 'dashboard') {
-        return props.dashboardColor
-      }
+      // Градиент от красного к зеленому для ВСЕХ типов
       const p = progressValue.value / 100
       const r = p <= 0.5 ? 255 : Math.round(255 * (1 - (p - 0.5) * 2))
       const g = p <= 0.5 ? Math.round(255 * (p * 2)) : 255
@@ -167,26 +166,18 @@ const progressColor = computed(() => {
   }
 })
 
-const wrapperStyle = computed(() => ({
-  width: `${props.size}px`,
-  height: `${props.size}px`,
-}))
+const wrapperStyle = computed(() => ({ width: `${props.size}px`, height: `${props.size}px` }))
 const svgViewBox = computed(() => `0 0 ${props.size} ${props.size}`)
-const contentStyle = computed(() => ({
-  transform: props.type === 'dashboard' ? `translateY(${props.size * 0.15}px)` : 'translateY(0)',
-}))
-const iconSize = computed(() => props.size / (props.type === 'dashboard' ? 3.5 : 2.5))
-const textFontSize = computed(() => `${props.size / (props.type === 'dashboard' ? 4.5 : 4)}px`)
+const iconSize = computed(() => props.size / 3)
+const textFontSize = computed(() => `${props.size / 5.5}px`) // Сделал цифры меньше
 </script>
 
 <style scoped>
-/* CSS остался без изменений, но дублирую на всякий случай */
 .circular-progress-bar {
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  transition: all 0.4s ease-out;
 }
 .progress-svg {
   position: absolute;
@@ -198,7 +189,6 @@ const textFontSize = computed(() => `${props.size / (props.type === 'dashboard' 
 .progress-background,
 .progress-foreground {
   fill: none;
-  /* stroke-linecap теперь задан в шаблоне, но можно оставить и здесь как fallback */
   stroke-linecap: round;
 }
 .progress-background {
@@ -212,20 +202,19 @@ const textFontSize = computed(() => `${props.size / (props.type === 'dashboard' 
 .progress-content {
   position: relative;
   z-index: 1;
-  color: #333;
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   display: flex;
   justify-content: center;
   align-items: center;
-  transition: transform 0.4s ease-out;
+}
+.progress-text {
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-weight: 600;
+  color: #888888; /* Постоянный серый цвет текста */
 }
 .progress-icon {
   color: v-bind(progressColor);
   transition: color 0.5s ease;
-}
-.progress-text {
-  font-weight: 500;
 }
 .fade-enter-active,
 .fade-leave-active {
