@@ -87,7 +87,8 @@
               status="in-progress"
               :progress="10"
               :size="150"
-              :stroke-width="12"
+              :stroke-width="10"
+              :text-scale="1.174"
             />
           </div>
           <div class="progress-wrapper">
@@ -96,7 +97,8 @@
               status="in-progress"
               :progress="60"
               :size="150"
-              :stroke-width="12"
+              :stroke-width="10"
+              :text-scale="1.174"
             />
           </div>
           <div class="progress-wrapper">
@@ -105,7 +107,8 @@
               status="success"
               :progress="100"
               :size="150"
-              :stroke-width="12"
+              :stroke-width="10"
+              :text-scale="1.174"
             />
           </div>
           <div class="progress-wrapper">
@@ -114,7 +117,8 @@
               status="error"
               :progress="85"
               :size="150"
-              :stroke-width="12"
+              :stroke-width="10"
+              :text-scale="1.174"
             />
           </div>
         </div>

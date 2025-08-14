@@ -7,14 +7,14 @@
           :cx="center"
           :cy="center"
           :r="radius"
-          :stroke-width="strokeWidth"
+          :stroke-width="actualStrokeWidth"
           class="progress-background"
         />
         <circle
           :cx="center"
           :cy="center"
           :r="radius"
-          :stroke-width="strokeWidth"
+          :stroke-width="actualStrokeWidth"
           :stroke-dasharray="fullCircleCircumference"
           :stroke-dashoffset="fullCircleDashoffset"
           :stroke="progressColor"
@@ -27,13 +27,13 @@
       <g v-else>
         <path
           :d="dashboardPathDescription"
-          :stroke-width="strokeWidth"
+          :stroke-width="actualStrokeWidth"
           class="progress-background"
           stroke-linecap="round"
         />
         <path
           :d="dashboardPathDescription"
-          :stroke-width="strokeWidth"
+          :stroke-width="actualStrokeWidth"
           :stroke-dasharray="dashboardCircumference"
           :stroke-dashoffset="dashboardDashoffset"
           :stroke="progressColor"
@@ -108,7 +108,10 @@ const props = defineProps({
 })
 
 const center = computed(() => props.size / 2)
-const radius = computed(() => (props.size - props.strokeWidth) / 2)
+// keep visual proportions relative to a base size (main example uses 220)
+const BASE_SIZE = 220
+const actualStrokeWidth = computed(() => (props.strokeWidth * props.size) / BASE_SIZE)
+const radius = computed(() => (props.size - actualStrokeWidth.value) / 2)
 
 // --- Логика для FULL CIRCLE ---
 const fullCircleCircumference = computed(() => 2 * Math.PI * radius.value)
@@ -197,8 +200,9 @@ const progressColor = computed(() => {
 
 const wrapperStyle = computed(() => ({ width: `${props.size}px`, height: `${props.size}px` }))
 const svgViewBox = computed(() => `0 0 ${props.size} ${props.size}`)
-const iconSize = computed(() => props.size / 3)
-const textFontSize = computed(() => `${(props.size / 5.5) * props.textScale}px`) // Использует масштаб текста
+// size-proportional measurements: base on radius so smaller components scale visually
+const iconSize = computed(() => Math.round(radius.value * 0.6))
+const textFontSize = computed(() => `${Math.round(radius.value * 0.35 * props.textScale)}px`)
 </script>
 
 <style scoped>
