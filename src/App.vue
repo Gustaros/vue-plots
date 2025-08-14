@@ -141,7 +141,7 @@ import { ref } from 'vue'
 import CircularProgressBar from './components/CircularProgressBar.vue'
 import PieChart from './components/PieChart.vue'
 
-const currentPage = ref('pie')
+const currentPage = ref('progress')
 const currentLang = ref('en')
 const interactiveProgress = ref(60)
 const interactiveStatus = ref('in-progress')

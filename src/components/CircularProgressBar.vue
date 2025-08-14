@@ -92,7 +92,7 @@ import { computed } from 'vue'
 
 const props = defineProps({
   size: { type: Number, default: 150 },
-  strokeWidth: { type: Number, default: 10 }, // Сделал тоньше по умолчанию
+  strokeWidth: { type: Number, default: 10 },
   progress: { type: Number, required: true, validator: (v) => v >= 0 && v <= 100 },
   status: {
     type: String,
@@ -103,38 +103,34 @@ const props = defineProps({
   successColor: { type: String, default: '#1e7a2e' },
   warningColor: { type: String, default: '#ffc107' },
   errorColor: { type: String, default: '#dc3545' },
-  midColor: { type: String, default: '#007bff' }, // intermediate color (blue)
-  textScale: { type: Number, default: 0.8 }, // scale for progress text (1 = default, <1 smaller)
+  midColor: { type: String, default: '#007bff' },
+  textScale: { type: Number, default: 0.8 },
 })
 
 const center = computed(() => props.size / 2)
-// keep visual proportions relative to a base size (main example uses 220)
+
 const BASE_SIZE = 220
 const actualStrokeWidth = computed(() => (props.strokeWidth * props.size) / BASE_SIZE)
 const radius = computed(() => (props.size - actualStrokeWidth.value) / 2)
 
-// --- Логика для FULL CIRCLE ---
 const fullCircleCircumference = computed(() => 2 * Math.PI * radius.value)
 const fullCircleDashoffset = computed(
   () => fullCircleCircumference.value * (1 - props.progress / 100),
 )
 
-// --- Логика для DASHBOARD (дуга ~270°, пробел снизу) ---
 const polarToCartesian = (angle) => {
-  // correct conversion: use (angle - 90) so 0° is at 12 o'clock (top) and angles increase clockwise
   const angleInRadians = ((angle - 90) * Math.PI) / 180.0
   const x = center.value + radius.value * Math.cos(angleInRadians)
   const y = center.value + radius.value * Math.sin(angleInRadians)
   return { x, y }
 }
 
-const startAngle = -135 // Начало дуги (левый нижний угол)
-const endAngle = 135 // Конец дуги (правый нижний угол)
+const startAngle = -135
+const endAngle = 135
 
-// make start/end coordinates reactive so they update when size/strokeWidth change
 const startCoords = computed(() => polarToCartesian(startAngle))
 const endCoords = computed(() => polarToCartesian(endAngle))
-// ensure largeArcFlag uses absolute angular difference
+
 const largeArcFlag = computed(() => (Math.abs(endAngle - startAngle) <= 180 ? '0' : '1'))
 
 const dashboardPathDescription = computed(
@@ -149,8 +145,6 @@ const dashboardDashoffset = computed(
   () => dashboardCircumference.value * (1 - props.progress / 100),
 )
 
-// --- Общие вычисляемые свойства ---
-// effectiveStatus: автоматически становится 'success', когда прогресс достиг 100%
 const effectiveStatus = computed(() => {
   if (props.status === 'success') return 'success'
   if (props.progress === 100) return 'success'
@@ -159,7 +153,6 @@ const effectiveStatus = computed(() => {
 
 const progressValue = computed(() => (effectiveStatus.value === 'success' ? 100 : props.progress))
 
-// helper: convert hex to rgb
 const hexToRgb = (hex) => {
   let h = hex.replace('#', '')
   if (h.length === 3)
@@ -173,12 +166,10 @@ const hexToRgb = (hex) => {
 const lerp = (a, b, t) => Math.round(a + (b - a) * t)
 
 const progressColor = computed(() => {
-  // use effectiveStatus for explicit statuses
   if (effectiveStatus.value === 'success') return props.successColor
   if (effectiveStatus.value === 'warning') return props.warningColor
   if (effectiveStatus.value === 'error') return props.errorColor
 
-  // in-progress: two-stage interpolation
   const p = Math.min(Math.max(progressValue.value / 100, 0), 1)
   const mid = hexToRgb(props.midColor)
   const target = hexToRgb(props.successColor)
@@ -200,7 +191,7 @@ const progressColor = computed(() => {
 
 const wrapperStyle = computed(() => ({ width: `${props.size}px`, height: `${props.size}px` }))
 const svgViewBox = computed(() => `0 0 ${props.size} ${props.size}`)
-// size-proportional measurements: base on radius so smaller components scale visually
+
 const iconSize = computed(() => Math.round(radius.value * 0.6))
 const textFontSize = computed(() => `${Math.round(radius.value * 0.35 * props.textScale)}px`)
 </script>
@@ -243,7 +234,7 @@ const textFontSize = computed(() => `${Math.round(radius.value * 0.35 * props.te
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-weight: 600;
-  color: #888888; /* Постоянный серый цвет текста */
+  color: #888888;
 }
 .progress-icon {
   color: v-bind(progressColor);
