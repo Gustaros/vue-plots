@@ -1,11 +1,39 @@
 <template>
   <div id="app-container">
     <header>
-      <h1>Демонстрация компонента Circular Progress Bar</h1>
-      <p>Создано с помощью Vue 3 (Composition API) и SVG</p>
+      <h1>
+        {{
+          currentPage === 'progress'
+            ? 'Демонстрация компонента Circular Progress Bar'
+            : 'Круговая диаграмма'
+        }}
+      </h1>
+      <p>
+        {{
+          currentPage === 'progress'
+            ? 'Создано с помощью Vue 3 (Composition API) и SVG'
+            : 'Интерактивная диаграмма с Chart.js'
+        }}
+      </p>
+      <nav class="nav-tabs">
+        <button
+          @click="currentPage = 'progress'"
+          :class="{ active: currentPage === 'progress' }"
+          class="nav-tab"
+        >
+          Progress Bar
+        </button>
+        <button
+          @click="currentPage = 'pie'"
+          :class="{ active: currentPage === 'pie' }"
+          class="nav-tab"
+        >
+          Pie Chart
+        </button>
+      </nav>
     </header>
 
-    <main>
+    <main v-if="currentPage === 'progress'">
       <div class="demo-section">
         <h2>Интерактивный прогресс-бар</h2>
         <p>Изменяйте значение, статус и тип, чтобы увидеть все возможности.</p>
@@ -124,13 +152,17 @@
         </div>
       </div>
     </main>
+
+    <PieChart v-else />
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import CircularProgressBar from './components/CircularProgressBar.vue'
+import PieChart from './components/PieChart.vue'
 
+const currentPage = ref('pie')
 const interactiveProgress = ref(60)
 const interactiveStatus = ref('in-progress')
 const interactiveType = ref('dashboard')
@@ -165,8 +197,48 @@ header h1 {
   font-size: 2rem;
 }
 header p {
-  margin: 0.5rem 0 0;
+  margin: 0.5rem 0 1rem;
   opacity: 0.9;
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.nav-tab {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.nav-tab:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.nav-tab.active {
+  background: rgba(255, 255, 255, 0.9);
+  color: #35495e;
+  border-color: rgba(255, 255, 255, 0.9);
+}
+
+@media (max-width: 480px) {
+  .nav-tabs {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .nav-tab {
+    width: 200px;
+    text-align: center;
+  }
 }
 main {
   padding: 2rem;
