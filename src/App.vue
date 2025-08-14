@@ -2,20 +2,25 @@
   <div class="app">
     <nav class="nav">
       <div class="nav-brand">Vue Plots</div>
-      <div class="nav-links">
+      <div class="nav-center">
         <button
           @click="currentPage = 'progress'"
           :class="{ active: currentPage === 'progress' }"
           class="nav-link"
         >
-          Progress
+          {{ currentLang === 'en' ? 'Progress' : 'Прогресс' }}
         </button>
         <button
           @click="currentPage = 'pie'"
           :class="{ active: currentPage === 'pie' }"
           class="nav-link"
         >
-          Charts
+          {{ currentLang === 'en' ? 'Charts' : 'Диаграммы' }}
+        </button>
+      </div>
+      <div class="nav-actions">
+        <button @click="toggleLanguage" class="lang-toggle">
+          {{ currentLang === 'en' ? 'Русский' : 'English' }}
         </button>
       </div>
     </nav>
@@ -126,7 +131,7 @@
         </div>
       </div>
 
-      <PieChart v-else />
+      <PieChart v-else :lang="currentLang" />
     </main>
   </div>
 </template>
@@ -137,9 +142,14 @@ import CircularProgressBar from './components/CircularProgressBar.vue'
 import PieChart from './components/PieChart.vue'
 
 const currentPage = ref('pie')
+const currentLang = ref('en')
 const interactiveProgress = ref(60)
 const interactiveStatus = ref('in-progress')
 const interactiveType = ref('dashboard')
+
+const toggleLanguage = () => {
+  currentLang.value = currentLang.value === 'en' ? 'ru' : 'en'
+}
 </script>
 
 <style>
@@ -160,7 +170,6 @@ body {
   min-height: 100vh;
 }
 
-/* Navigation */
 .nav {
   display: flex;
   justify-content: space-between;
@@ -176,9 +185,14 @@ body {
   color: #1a1a1a;
 }
 
-.nav-links {
+.nav-center {
   display: flex;
   gap: 4px;
+}
+
+.nav-actions {
+  display: flex;
+  gap: 8px;
 }
 
 .nav-link {
@@ -203,7 +217,23 @@ body {
   color: white;
 }
 
-/* Main content */
+.lang-toggle {
+  background: none;
+  border: 1px solid #e5e5e5;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  transition: all 0.15s ease;
+}
+
+.lang-toggle:hover {
+  border-color: #1a1a1a;
+  color: #1a1a1a;
+}
+
 .main {
   padding: 60px 40px;
   max-width: 1200px;
@@ -228,7 +258,6 @@ body {
   justify-content: center;
 }
 
-/* Controls */
 .controls {
   display: flex;
   flex-direction: column;
@@ -341,7 +370,6 @@ body {
   color: white;
 }
 
-/* Examples */
 .examples {
   display: flex;
   justify-content: center;
@@ -349,7 +377,6 @@ body {
   flex-wrap: wrap;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
   .nav {
     padding: 16px 20px;

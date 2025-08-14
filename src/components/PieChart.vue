@@ -1,7 +1,6 @@
 <template>
   <div class="pie-chart-container">
     <div class="chart-layout">
-      <!-- Форма добавления/редактирования -->
       <div class="form-section">
         <div class="form-card">
           <div class="sector-list">
@@ -44,11 +43,10 @@
             </div>
           </div>
 
-          <button @click="showAddForm = true" class="add-sector-btn">Добавить сектор</button>
+          <button @click="showAddForm = true" class="add-sector-btn">{{ t.addSector }}</button>
         </div>
       </div>
 
-      <!-- Диаграмма -->
       <div class="chart-section">
         <div class="chart-wrapper">
           <canvas ref="chartCanvas"></canvas>
@@ -61,25 +59,24 @@
         </div>
       </div>
     </div>
-    <!-- Модальное окно для добавления/редактирования -->
     <Transition name="modal">
       <div v-if="showAddForm || editingId" class="modal-overlay" @click="closeForm">
         <div class="modal-content" @click.stop>
-          <h3>{{ editingId ? 'Редактировать сектор' : 'Добавить сектор' }}</h3>
+          <h3>{{ editingId ? t.editSector : t.addSector }}</h3>
 
           <form @submit.prevent="saveSector" class="sector-form">
             <div class="form-group">
-              <label>Наименование</label>
+              <label>{{ t.name }}</label>
               <input
                 v-model="formData.name"
                 type="text"
                 required
-                placeholder="Название сектора"
+                :placeholder="t.sector"
                 class="form-input"
               />
             </div>
             <div class="form-group">
-              <label>Значение (%)</label>
+              <label>{{ t.value }}</label>
               <input
                 v-model.number="formData.value"
                 type="number"
@@ -92,7 +89,7 @@
             </div>
 
             <div class="form-group">
-              <label>Цвет</label>
+              <label>{{ t.color }}</label>
               <div class="color-picker-wrapper">
                 <div
                   class="color-preview"
@@ -120,11 +117,10 @@
                 </div>
               </div>
             </div>
-
             <div class="form-actions">
-              <button type="button" @click="closeForm" class="btn-cancel">Отмена</button>
+              <button type="button" @click="closeForm" class="btn-cancel">{{ t.cancel }}</button>
               <button type="submit" class="btn-save">
-                {{ editingId ? 'Сохранить' : 'Добавить' }}
+                {{ editingId ? t.save : t.add }}
               </button>
             </div>
           </form>
@@ -135,12 +131,45 @@
 </template>
 
 <script setup>
-import { ref, onMounted, watch, nextTick } from 'vue'
+import { ref, onMounted, watch, nextTick, computed } from 'vue'
 import { Chart, registerables } from 'chart.js'
 
 Chart.register(...registerables)
 
-// Предустановленные цвета
+const props = defineProps({
+  lang: {
+    type: String,
+    default: 'en',
+  },
+})
+
+const texts = {
+  en: {
+    addSector: 'Add Sector',
+    editSector: 'Edit Sector',
+    name: 'Name',
+    value: 'Value (%)',
+    color: 'Color',
+    cancel: 'Cancel',
+    save: 'Save',
+    add: 'Add',
+    sector: 'Sector',
+  },
+  ru: {
+    addSector: 'Добавить сектор',
+    editSector: 'Редактировать сектор',
+    name: 'Наименование',
+    value: 'Значение (%)',
+    color: 'Цвет',
+    cancel: 'Отмена',
+    save: 'Сохранить',
+    add: 'Добавить',
+    sector: 'Сектор',
+  },
+}
+
+const t = computed(() => texts[props.lang] || texts.en)
+
 const predefinedColors = [
   '#ff6b9d',
   '#ffd93d',
@@ -159,11 +188,14 @@ const predefinedColors = [
   '#795548',
 ]
 
-// Реактивные данные
+const getDefaultSectorName = (index) => {
+  return props.lang === 'ru' ? `Сектор-${index}` : `Sector-${index}`
+}
+
 const sectors = ref([
-  { id: 1, name: 'Сектор-1', value: 25, color: '#4ecdc4' },
-  { id: 2, name: 'Сектор-2', value: 25, color: '#ffd93d' },
-  { id: 3, name: 'Сектор-3', value: 25, color: '#ff6b9d' },
+  { id: 1, name: getDefaultSectorName(1), value: 25, color: '#4ecdc4' },
+  { id: 2, name: getDefaultSectorName(2), value: 25, color: '#ffd93d' },
+  { id: 3, name: getDefaultSectorName(3), value: 25, color: '#ff6b9d' },
 ])
 
 const showAddForm = ref(false)
@@ -178,7 +210,6 @@ const formData = ref({
   color: '#ff5722',
 })
 
-// Функции для работы с секторами
 const addSector = () => {
   const newId = Math.max(...sectors.value.map((s) => s.id), 0) + 1
   sectors.value.push({
@@ -237,7 +268,6 @@ const selectColor = (color) => {
   showColorPicker.value = false
 }
 
-// Функции для работы с диаграммой
 const createChart = () => {
   if (chartInstance) {
     chartInstance.destroy()
@@ -281,14 +311,12 @@ const createChart = () => {
   })
 }
 
-// Lifecycle hooks
 onMounted(() => {
   nextTick(() => {
     createChart()
   })
 })
 
-// Watchers
 watch(
   sectors,
   () => {
@@ -297,6 +325,17 @@ watch(
     })
   },
   { deep: true },
+)
+
+watch(
+  () => props.lang,
+  () => {
+    sectors.value.forEach((sector, index) => {
+      if (sector.name.match(/^(Sector|Сектор)-\d+$/)) {
+        sector.name = getDefaultSectorName(index + 1)
+      }
+    })
+  },
 )
 </script>
 
@@ -316,7 +355,6 @@ watch(
   align-items: start;
 }
 
-/* Форма */
 .form-section {
   display: flex;
   flex-direction: column;
@@ -426,7 +464,6 @@ watch(
   opacity: 0.6;
 }
 
-/* Диаграмма */
 .chart-section {
   display: flex;
   flex-direction: column;
@@ -501,7 +538,6 @@ watch(
   color: #333;
 }
 
-/* Анимации модального окна */
 .modal-enter-active,
 .modal-leave-active {
   transition: opacity 0.3s ease;
@@ -643,7 +679,6 @@ watch(
   background: #1e7e34;
 }
 
-/* Адаптивность */
 @media (max-width: 768px) {
   .chart-layout {
     grid-template-columns: 1fr;
