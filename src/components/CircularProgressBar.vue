@@ -45,7 +45,7 @@
     <div class="progress-content">
       <transition name="fade" mode="out-in">
         <div
-          v-if="status === 'in-progress'"
+          v-if="effectiveStatus === 'in-progress'"
           class="progress-text"
           :style="{ fontSize: textFontSize }"
         >
@@ -53,7 +53,7 @@
         </div>
         <!-- Иконки статусов -->
         <svg
-          v-else-if="status === 'success'"
+          v-else-if="effectiveStatus === 'success'"
           :width="iconSize"
           :height="iconSize"
           viewBox="0 0 24 24"
@@ -62,7 +62,7 @@
           <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z" fill="currentColor" />
         </svg>
         <svg
-          v-else-if="status === 'warning'"
+          v-else-if="effectiveStatus === 'warning'"
           :width="iconSize"
           :height="iconSize"
           viewBox="0 0 24 24"
@@ -71,7 +71,7 @@
           <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2V7h2v7z" fill="currentColor" />
         </svg>
         <svg
-          v-else-if="status === 'error'"
+          v-else-if="effectiveStatus === 'error'"
           :width="iconSize"
           :height="iconSize"
           viewBox="0 0 24 24"
@@ -147,7 +147,14 @@ const dashboardDashoffset = computed(
 )
 
 // --- Общие вычисляемые свойства ---
-const progressValue = computed(() => (props.status === 'success' ? 100 : props.progress))
+// effectiveStatus: автоматически становится 'success', когда прогресс достиг 100%
+const effectiveStatus = computed(() => {
+  if (props.status === 'success') return 'success'
+  if (props.progress === 100) return 'success'
+  return props.status
+})
+
+const progressValue = computed(() => (effectiveStatus.value === 'success' ? 100 : props.progress))
 
 // helper: convert hex to rgb
 const hexToRgb = (hex) => {
@@ -163,14 +170,12 @@ const hexToRgb = (hex) => {
 const lerp = (a, b, t) => Math.round(a + (b - a) * t)
 
 const progressColor = computed(() => {
-  // explicit statuses keep their color
-  if (props.status === 'success') return props.successColor
-  if (props.status === 'warning') return props.warningColor
-  if (props.status === 'error') return props.errorColor
+  // use effectiveStatus for explicit statuses
+  if (effectiveStatus.value === 'success') return props.successColor
+  if (effectiveStatus.value === 'warning') return props.warningColor
+  if (effectiveStatus.value === 'error') return props.errorColor
 
   // in-progress: two-stage interpolation
-  // 0% -> 50% : red (255,0,0) -> midColor (blue)
-  // 50% ->100% : midColor -> successColor (dark green)
   const p = Math.min(Math.max(progressValue.value / 100, 0), 1)
   const mid = hexToRgb(props.midColor)
   const target = hexToRgb(props.successColor)
@@ -183,7 +188,6 @@ const progressColor = computed(() => {
     return `rgb(${r}, ${g}, ${b})`
   }
 
-  // p > 0.5
   const t = (p - 0.5) * 2
   const r = lerp(mid.r, target.r, t)
   const g = lerp(mid.g, target.g, t)
