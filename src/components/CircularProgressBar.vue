@@ -103,6 +103,7 @@ const props = defineProps({
   successColor: { type: String, default: '#1e7a2e' },
   warningColor: { type: String, default: '#ffc107' },
   errorColor: { type: String, default: '#dc3545' },
+  midColor: { type: String, default: '#007bff' }, // intermediate color (blue)
   textScale: { type: Number, default: 0.8 }, // scale for progress text (1 = default, <1 smaller)
 })
 
@@ -162,17 +163,31 @@ const hexToRgb = (hex) => {
 const lerp = (a, b, t) => Math.round(a + (b - a) * t)
 
 const progressColor = computed(() => {
-  // explicit statuses
+  // explicit statuses keep their color
   if (props.status === 'success') return props.successColor
   if (props.status === 'warning') return props.warningColor
   if (props.status === 'error') return props.errorColor
 
-  // in-progress: interpolate from red (255,0,0) to the configured successColor
+  // in-progress: two-stage interpolation
+  // 0% -> 50% : red (255,0,0) -> midColor (blue)
+  // 50% ->100% : midColor -> successColor (dark green)
   const p = Math.min(Math.max(progressValue.value / 100, 0), 1)
+  const mid = hexToRgb(props.midColor)
   const target = hexToRgb(props.successColor)
-  const r = lerp(255, target.r, p)
-  const g = lerp(0, target.g, p)
-  const b = lerp(0, target.b, p)
+
+  if (p <= 0.5) {
+    const t = p * 2
+    const r = lerp(255, mid.r, t)
+    const g = lerp(0, mid.g, t)
+    const b = lerp(0, mid.b, t)
+    return `rgb(${r}, ${g}, ${b})`
+  }
+
+  // p > 0.5
+  const t = (p - 0.5) * 2
+  const r = lerp(mid.r, target.r, t)
+  const g = lerp(mid.g, target.g, t)
+  const b = lerp(mid.b, target.b, t)
   return `rgb(${r}, ${g}, ${b})`
 })
 
