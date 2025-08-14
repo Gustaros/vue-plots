@@ -8,11 +8,12 @@
     <main>
       <div class="demo-section">
         <h2>Интерактивный прогресс-бар</h2>
-        <p>Изменяйте значение и статус, чтобы увидеть плавные переходы.</p>
+        <p>Изменяйте значение, статус и тип, чтобы увидеть плавные переходы.</p>
         <div class="progress-wrapper">
           <CircularProgressBar
             :progress="interactiveProgress"
             :status="interactiveStatus"
+            :type="interactiveType"
             :size="200"
             :stroke-width="15"
           />
@@ -27,6 +28,23 @@
               max="100"
               v-model.number="interactiveProgress"
             />
+          </div>
+          <div class="control-group">
+            <label>Тип:</label>
+            <div class="status-buttons">
+              <button
+                @click="interactiveType = 'full'"
+                :class="{ active: interactiveType === 'full' }"
+              >
+                Full Circle
+              </button>
+              <button
+                @click="interactiveType = 'dashboard'"
+                :class="{ active: interactiveType === 'dashboard' }"
+              >
+                Dashboard
+              </button>
+            </div>
           </div>
           <div class="control-group">
             <label>Статус:</label>
@@ -60,27 +78,29 @@
         </div>
       </div>
 
-      <div class="demo-section examples-grid">
-        <h2>Примеры состояний</h2>
-        <div class="progress-wrapper">
-          <CircularProgressBar :progress="25" status="in-progress" :size="120" />
-          <p>In Progress (25%)</p>
-        </div>
-        <div class="progress-wrapper">
-          <CircularProgressBar :progress="75" status="in-progress" :size="120" />
-          <p>In Progress (75%)</p>
-        </div>
-        <div class="progress-wrapper">
-          <CircularProgressBar :progress="100" status="success" :size="120" />
-          <p>Success</p>
-        </div>
-        <div class="progress-wrapper">
-          <CircularProgressBar :progress="60" status="warning" :size="120" />
-          <p>Warning</p>
-        </div>
-        <div class="progress-wrapper">
-          <CircularProgressBar :progress="45" status="error" :size="120" />
-          <p>Error</p>
+      <div class="demo-section">
+        <h2>Примеры Dashboard</h2>
+        <div class="examples-grid">
+          <div class="progress-wrapper">
+            <CircularProgressBar
+              :progress="10"
+              status="in-progress"
+              type="dashboard"
+              :size="180"
+              :stroke-width="18"
+            />
+            <p>Dashboard (10%)</p>
+          </div>
+          <div class="progress-wrapper">
+            <CircularProgressBar
+              :progress="60"
+              status="in-progress"
+              type="dashboard"
+              :size="180"
+              :stroke-width="18"
+            />
+            <p>Dashboard (60%)</p>
+          </div>
         </div>
       </div>
     </main>
@@ -93,10 +113,11 @@ import CircularProgressBar from './components/CircularProgressBar.vue'
 
 const interactiveProgress = ref(65)
 const interactiveStatus = ref('in-progress')
+const interactiveType = ref('full')
 </script>
 
 <style>
-/* Общие стили для демонстрационной страницы */
+/* Общие стили для демонстрационной страницы (большинство стилей остались прежними) */
 body {
   font-family:
     -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -116,7 +137,7 @@ body {
 }
 
 header {
-  background-color: #42b883;
+  background: linear-gradient(45deg, #42b883, #35495e);
   color: white;
   padding: 1.5rem 2rem;
   text-align: center;
@@ -162,6 +183,8 @@ main {
   flex-direction: column;
   align-items: center;
   gap: 1rem;
+  min-height: 120px; /* Добавлено для стабильности лейаута при смене типа */
+  justify-content: flex-end;
 }
 .progress-wrapper p {
   margin: 0;
@@ -170,7 +193,7 @@ main {
 }
 
 .controls {
-  max-width: 400px;
+  max-width: 450px;
   margin: 2rem auto 0;
   display: flex;
   flex-direction: column;
@@ -223,7 +246,7 @@ input[type='range'] {
 
 .examples-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 2rem;
   justify-items: center;
 }
