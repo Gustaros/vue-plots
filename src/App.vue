@@ -1,159 +1,133 @@
 <template>
-  <div id="app-container">
-    <header>
-      <h1>
-        {{
-          currentPage === 'progress'
-            ? 'Демонстрация компонента Circular Progress Bar'
-            : 'Круговая диаграмма'
-        }}
-      </h1>
-      <p>
-        {{
-          currentPage === 'progress'
-            ? 'Создано с помощью Vue 3 (Composition API) и SVG'
-            : 'Интерактивная диаграмма с Chart.js'
-        }}
-      </p>
-      <nav class="nav-tabs">
+  <div class="app">
+    <nav class="nav">
+      <div class="nav-brand">Vue Plots</div>
+      <div class="nav-links">
         <button
           @click="currentPage = 'progress'"
           :class="{ active: currentPage === 'progress' }"
-          class="nav-tab"
+          class="nav-link"
         >
-          Progress Bar
+          Progress
         </button>
         <button
           @click="currentPage = 'pie'"
           :class="{ active: currentPage === 'pie' }"
-          class="nav-tab"
+          class="nav-link"
         >
-          Pie Chart
+          Charts
         </button>
-      </nav>
-    </header>
+      </div>
+    </nav>
 
-    <main v-if="currentPage === 'progress'">
-      <div class="demo-section">
-        <h2>Интерактивный прогресс-бар</h2>
-        <p>Изменяйте значение, статус и тип, чтобы увидеть все возможности.</p>
-        <div class="progress-wrapper">
+    <main class="main">
+      <div v-if="currentPage === 'progress'" class="content">
+        <div class="section">
+          <div class="demo-area">
+            <CircularProgressBar
+              :progress="interactiveProgress"
+              :status="interactiveStatus"
+              :type="interactiveType"
+              :size="220"
+              :stroke-width="10"
+            />
+          </div>
+          <div class="controls">
+            <div class="control">
+              <span class="control-label">{{ interactiveProgress }}%</span>
+              <input
+                type="range"
+                min="0"
+                max="100"
+                v-model.number="interactiveProgress"
+                class="slider"
+              />
+            </div>
+            <div class="control-group">
+              <div class="toggle-group">
+                <button
+                  @click="interactiveType = 'full'"
+                  :class="{ active: interactiveType === 'full' }"
+                  class="toggle"
+                >
+                  Full
+                </button>
+                <button
+                  @click="interactiveType = 'dashboard'"
+                  :class="{ active: interactiveType === 'dashboard' }"
+                  class="toggle"
+                >
+                  Dash
+                </button>
+              </div>
+              <div class="toggle-group">
+                <button
+                  @click="interactiveStatus = 'in-progress'"
+                  :class="{ active: interactiveStatus === 'in-progress' }"
+                  class="toggle status"
+                >
+                  •
+                </button>
+                <button
+                  @click="interactiveStatus = 'success'"
+                  :class="{ active: interactiveStatus === 'success' }"
+                  class="toggle status success"
+                >
+                  ✓
+                </button>
+                <button
+                  @click="interactiveStatus = 'warning'"
+                  :class="{ active: interactiveStatus === 'warning' }"
+                  class="toggle status warning"
+                >
+                  !
+                </button>
+                <button
+                  @click="interactiveStatus = 'error'"
+                  :class="{ active: interactiveStatus === 'error' }"
+                  class="toggle status error"
+                >
+                  ×
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="examples">
           <CircularProgressBar
-            :progress="interactiveProgress"
-            :status="interactiveStatus"
-            :type="interactiveType"
-            :size="220"
-            :stroke-width="10"
+            type="dashboard"
+            status="in-progress"
+            :progress="10"
+            :size="120"
+            :stroke-width="8"
+          />
+          <CircularProgressBar
+            type="dashboard"
+            status="in-progress"
+            :progress="60"
+            :size="120"
+            :stroke-width="8"
+          />
+          <CircularProgressBar
+            type="full"
+            status="success"
+            :progress="100"
+            :size="120"
+            :stroke-width="8"
+          />
+          <CircularProgressBar
+            type="dashboard"
+            status="error"
+            :progress="85"
+            :size="120"
+            :stroke-width="8"
           />
         </div>
-        <div class="controls">
-          <div class="control-group">
-            <label for="progress-slider">Прогресс: {{ interactiveProgress }}%</label>
-            <input
-              type="range"
-              id="progress-slider"
-              min="0"
-              max="100"
-              v-model.number="interactiveProgress"
-            />
-          </div>
-          <div class="control-group">
-            <label>Тип:</label>
-            <div class="status-buttons">
-              <button
-                @click="interactiveType = 'full'"
-                :class="{ active: interactiveType === 'full' }"
-              >
-                Full Circle
-              </button>
-              <button
-                @click="interactiveType = 'dashboard'"
-                :class="{ active: interactiveType === 'dashboard' }"
-              >
-                Dashboard
-              </button>
-            </div>
-          </div>
-          <div class="control-group">
-            <label>Статус:</label>
-            <div class="status-buttons">
-              <button
-                @click="interactiveStatus = 'in-progress'"
-                :class="{ active: interactiveStatus === 'in-progress' }"
-              >
-                In Progress
-              </button>
-              <button
-                @click="interactiveStatus = 'success'"
-                :class="{ active: interactiveStatus === 'success' }"
-              >
-                Success
-              </button>
-              <button
-                @click="interactiveStatus = 'warning'"
-                :class="{ active: interactiveStatus === 'warning' }"
-              >
-                Warning
-              </button>
-              <button
-                @click="interactiveStatus = 'error'"
-                :class="{ active: interactiveStatus === 'error' }"
-              >
-                Error
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
 
-      <div class="demo-section">
-        <h2>Примеры</h2>
-        <div class="examples-grid">
-          <div class="progress-wrapper">
-            <CircularProgressBar
-              type="dashboard"
-              status="in-progress"
-              :progress="10"
-              :size="150"
-              :stroke-width="10"
-              :text-scale="1.174"
-            />
-          </div>
-          <div class="progress-wrapper">
-            <CircularProgressBar
-              type="dashboard"
-              status="in-progress"
-              :progress="60"
-              :size="150"
-              :stroke-width="10"
-              :text-scale="1.174"
-            />
-          </div>
-          <div class="progress-wrapper">
-            <CircularProgressBar
-              type="full"
-              status="success"
-              :progress="100"
-              :size="150"
-              :stroke-width="10"
-              :text-scale="1.174"
-            />
-          </div>
-          <div class="progress-wrapper">
-            <CircularProgressBar
-              type="dashboard"
-              status="error"
-              :progress="85"
-              :size="150"
-              :stroke-width="10"
-              :text-scale="1.174"
-            />
-          </div>
-        </div>
-      </div>
+      <PieChart v-else />
     </main>
-
-    <PieChart v-else />
   </div>
 </template>
 
@@ -169,153 +143,254 @@ const interactiveType = ref('dashboard')
 </script>
 
 <style>
-/* Стили для демонстрации остались прежними и должны работать корректно */
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  background-color: #f4f7f9;
-  color: #333;
   margin: 0;
-  padding: 2rem;
-}
-#app-container {
-  max-width: 900px;
-  margin: 0 auto;
-  background-color: #fff;
-  border-radius: 10px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  overflow: hidden;
-}
-header {
-  background: linear-gradient(45deg, #42b883, #35495e);
-  color: white;
-  padding: 1.5rem 2rem;
-  text-align: center;
-}
-header h1 {
-  margin: 0;
-  font-size: 2rem;
-}
-header p {
-  margin: 0.5rem 0 1rem;
-  opacity: 0.9;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: #fafafa;
+  color: #1a1a1a;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
-.nav-tabs {
+.app {
+  min-height: 100vh;
+}
+
+/* Navigation */
+.nav {
   display: flex;
-  gap: 0.5rem;
-  justify-content: center;
-  margin-top: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  background: white;
+  border-bottom: 1px solid #e5e5e5;
 }
 
-.nav-tab {
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: white;
-  padding: 0.5rem 1rem;
+.nav-brand {
+  font-weight: 600;
+  font-size: 18px;
+  color: #1a1a1a;
+}
+
+.nav-links {
+  display: flex;
+  gap: 4px;
+}
+
+.nav-link {
+  background: none;
+  border: none;
+  padding: 8px 16px;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s;
+  font-size: 14px;
   font-weight: 500;
+  color: #666;
+  transition: all 0.15s ease;
 }
 
-.nav-tab:hover {
-  background: rgba(255, 255, 255, 0.3);
+.nav-link:hover {
+  background: #f5f5f5;
+  color: #1a1a1a;
 }
 
-.nav-tab.active {
-  background: rgba(255, 255, 255, 0.9);
-  color: #35495e;
-  border-color: rgba(255, 255, 255, 0.9);
+.nav-link.active {
+  background: #1a1a1a;
+  color: white;
+}
+
+/* Main content */
+.main {
+  padding: 60px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 80px;
+}
+
+.section {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 60px;
+  align-items: center;
+}
+
+.demo-area {
+  display: flex;
+  justify-content: center;
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.control-label {
+  font-weight: 600;
+  font-size: 24px;
+  color: #1a1a1a;
+}
+
+.slider {
+  width: 100%;
+  height: 2px;
+  background: #e5e5e5;
+  border-radius: 1px;
+  outline: none;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  background: #1a1a1a;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: #1a1a1a;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toggle-group {
+  display: flex;
+  gap: 4px;
+}
+
+.toggle {
+  background: #f5f5f5;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  transition: all 0.15s ease;
+  min-width: 40px;
+}
+
+.toggle:hover {
+  background: #e5e5e5;
+}
+
+.toggle.active {
+  background: #1a1a1a;
+  color: white;
+}
+
+.toggle.status {
+  font-size: 14px;
+  padding: 8px;
+}
+
+.toggle.status.success {
+  color: #16a34a;
+}
+
+.toggle.status.warning {
+  color: #eab308;
+}
+
+.toggle.status.error {
+  color: #dc2626;
+}
+
+.toggle.status.active.success {
+  background: #16a34a;
+  color: white;
+}
+
+.toggle.status.active.warning {
+  background: #eab308;
+  color: white;
+}
+
+.toggle.status.active.error {
+  background: #dc2626;
+  color: white;
+}
+
+/* Examples */
+.examples {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  flex-wrap: wrap;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .nav {
+    padding: 16px 20px;
+  }
+
+  .main {
+    padding: 40px 20px;
+  }
+
+  .section {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    text-align: center;
+  }
+
+  .content {
+    gap: 60px;
+  }
+
+  .examples {
+    gap: 20px;
+  }
+
+  .nav-brand {
+    font-size: 16px;
+  }
+
+  .nav-link {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
 }
 
 @media (max-width: 480px) {
-  .nav-tabs {
+  .examples {
     flex-direction: column;
     align-items: center;
   }
 
-  .nav-tab {
-    width: 200px;
-    text-align: center;
+  .control-label {
+    font-size: 20px;
   }
-}
-main {
-  padding: 2rem;
-}
-.demo-section {
-  margin-bottom: 3rem;
-  border-bottom: 1px solid #e6e6e6;
-  padding-bottom: 2rem;
-}
-.demo-section:last-child {
-  border-bottom: none;
-}
-.demo-section h2 {
-  text-align: center;
-  color: #34495e;
-  margin-bottom: 0.5rem;
-}
-.demo-section > p {
-  text-align: center;
-  color: #555;
-  margin-top: 0;
-  margin-bottom: 2rem;
-}
-.progress-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  min-height: 220px;
-  justify-content: center;
-}
-.controls {
-  max-width: 450px;
-  margin: 2rem auto 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-.control-group {
-  display: flex;
-  flex-direction: column;
-}
-.control-group label {
-  margin-bottom: 0.5rem;
-  font-weight: 500;
-}
-input[type='range'] {
-  width: 100%;
-}
-.status-buttons {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-.status-buttons button {
-  flex-grow: 1;
-  padding: 0.5rem 1rem;
-  border: 1px solid #ccc;
-  background-color: #f0f0f0;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.status-buttons button:hover {
-  background-color: #e0e0e0;
-}
-.status-buttons button.active {
-  background-color: #42b883;
-  color: white;
-  border-color: #42b883;
-  font-weight: bold;
-}
-.examples-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 2rem;
-  justify-items: center;
-  align-items: center;
 }
 </style>

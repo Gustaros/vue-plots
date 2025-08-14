@@ -305,7 +305,7 @@ watch(
   max-width: 1200px;
   margin: 0 auto;
   padding: 2rem;
-  background-color: #f8f9fa;
+  background-color: transparent;
   min-height: calc(100vh - 200px);
 }
 
