@@ -103,6 +103,7 @@ const props = defineProps({
   successColor: { type: String, default: '#28a745' },
   warningColor: { type: String, default: '#ffc107' },
   errorColor: { type: String, default: '#dc3545' },
+  textScale: { type: Number, default: 0.8 }, // scale for progress text (1 = default, <1 smaller)
 })
 
 const center = computed(() => props.size / 2)
@@ -169,7 +170,7 @@ const progressColor = computed(() => {
 const wrapperStyle = computed(() => ({ width: `${props.size}px`, height: `${props.size}px` }))
 const svgViewBox = computed(() => `0 0 ${props.size} ${props.size}`)
 const iconSize = computed(() => props.size / 3)
-const textFontSize = computed(() => `${props.size / 5.5}px`) // Сделал цифры меньше
+const textFontSize = computed(() => `${(props.size / 5.5) * props.textScale}px`) // Использует масштаб текста
 </script>
 
 <style scoped>
